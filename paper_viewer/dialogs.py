@@ -47,14 +47,14 @@ class AboutDialog(QDialog):
         overview = QTextBrowser()
         overview.setOpenExternalLinks(True)
         overview.setMarkdown("\n\n".join((
-            t("段組のある論文 PDF を読み、選んだ箇所を翻訳できる Windows 向けビューアです。"
-              "訳文はハイライトのコメントとして PDF に保存できます。",
+            t("複数段組の論文 PDF を読み込み、選択した箇所を翻訳するための Windows 用ビューアーです。"
+              "翻訳内容を PDF にハイライトのコメントとして保存できます。",
               "A Windows viewer for reading research PDFs with multiple columns. Translate a passage "
               "and save the translation as a highlight comment in the PDF."),
-            t("PDF を読んだり注釈を付けたりする操作は、オフラインで使えます。翻訳時は、選んだ文章を設定先の翻訳サービスに送ります。",
+            t("PDF はオフラインで閲覧し、注釈を付けることができます。翻訳を行うと、選択したテキストが設定した翻訳サービスに送信されます。",
               "Reading and annotating work offline. When you translate a passage, its text goes to "
               "the translation service you configured."),
-            f'[{t("ソースコードを開く", "View source code")}](https://github.com/mkto3510/Paper-PDF-Reader)',
+            f'[{t("ソースコードを表示", "View source code")}](https://github.com/mkto3510/Paper-PDF-Viewer)',
         )))
         tabs.addTab(overview, t("概要", "Overview"))
 

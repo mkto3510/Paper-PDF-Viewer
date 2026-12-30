@@ -8,7 +8,7 @@ import pymupdf as mu
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from paper_reader.pdf import PdfEngine
+from paper_viewer.pdf import PdfEngine
 
 
 def ruled(page, left, top, rows, width=80, height=24):

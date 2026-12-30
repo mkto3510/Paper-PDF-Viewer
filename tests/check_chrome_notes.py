@@ -17,12 +17,12 @@ from PySide6.QtWidgets import QApplication, QDialogButtonBox, QLabel, QStatusBar
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from paper_reader.application import Application
-from paper_reader import VERSION
-from paper_reader.analysis_rules import RULES
-from paper_reader.dialogs import AboutDialog, SettingsDialog
-from paper_reader.notes import Card
-from paper_reader.translation import Job
+from paper_viewer.application import Application
+from paper_viewer import VERSION
+from paper_viewer.analysis_rules import RULES
+from paper_viewer.dialogs import AboutDialog, SettingsDialog
+from paper_viewer.notes import Card
+from paper_viewer.translation import Job
 
 
 def wait(predicate, description):
@@ -99,7 +99,7 @@ def check_about(window, root):
     overview, licenses, labels, description, notices = seen[0]
     assert (overview, licenses) == (window.t("概要", "Overview"), window.t("ライセンス", "Licenses"))
     assert window.t(f"バージョン {VERSION}", f"Version {VERSION}") in labels
-    assert "https://github.com/mkto3510/Paper-PDF-Reader" in description
+    assert "https://github.com/mkto3510/Paper-PDF-Viewer" in description
     assert "https://github.com/pymupdf/PyMuPDF" in notices
 
     bundle = root / "bundle"
@@ -108,7 +108,7 @@ def check_about(window, root):
     component.mkdir(parents=True, exist_ok=True)
     (component / "LICENSE.txt").write_text("Third-party license", encoding="utf-8")
     (bundle / "LICENSE.txt").write_text("Application license", encoding="utf-8")
-    with patch.object(sys, "frozen", True, create=True), patch.object(sys, "executable", str(bundle / "reader.exe")):
+    with patch.object(sys, "frozen", True, create=True), patch.object(sys, "executable", str(bundle / "viewer.exe")):
         dialog = AboutDialog(window)
     assert "Application license" == dialog.notice_body.toPlainText()
     dialog.notice.setCurrentIndex(1)
@@ -426,7 +426,7 @@ def check_appearance(app, folder):
         card.editor.insertPlainText(" draft")
         draft = card.editor.toPlainText()
         position = pane.view.location()
-        icons = [reader.actions["open"][0].icon().cacheKey() for reader in (window, other)]
+        icons = [viewer.actions["open"][0].icon().cacheKey() for viewer in (window, other)]
 
         dialog = SettingsDialog(other)
         dialog.appearance.setCurrentIndex(dialog.appearance.findData(alternate))
@@ -437,8 +437,8 @@ def check_appearance(app, folder):
         dialog.commit()
         assert json.loads(settings.read_text(encoding="utf-8"))["appearance"] == alternate
         assert app.styleHints().colorScheme() == schemes[alternate]
-        wait(lambda: all(reader.actions["open"][0].icon().cacheKey() != before
-                         for reader, before in zip((window, other), icons)), "The open windows kept their previous icons")
+        wait(lambda: all(viewer.actions["open"][0].icon().cacheKey() != before
+                         for viewer, before in zip((window, other), icons)), "The open windows kept their previous icons")
         assert card.source.text_palette().color(role).name() == gray[alternate]
         assert card.source.isVisible()
         assert card.comment.text_palette().color(role) != card.source.text_palette().color(role)

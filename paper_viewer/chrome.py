@@ -64,7 +64,7 @@ class TabList(QFrame):
         self.query.setFocus()
 
     def relabel(self):
-        label = self.window.t("開いているPDFを検索", "Search open PDFs")
+        label = self.window.t("開いている PDF を検索", "Search open PDFs")
         self.query.setPlaceholderText(label)
         self.query.setAccessibleName(label)
 

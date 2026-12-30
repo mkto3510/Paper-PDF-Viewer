@@ -8,7 +8,7 @@ from urllib.request import urlopen
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from paper_reader.doclayout import MODEL_FILES, REVISION, model_directory
+from paper_viewer.doclayout import MODEL_FILES, REVISION, model_directory
 
 
 def main():

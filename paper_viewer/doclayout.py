@@ -45,7 +45,7 @@ class Region:
 
 
 def model_directory() -> Path:
-    if override := os.environ.get("PAPER_PDF_READER_LAYOUT_MODEL_DIR"):
+    if override := os.environ.get("PAPER_PDF_VIEWER_LAYOUT_MODEL_DIR"):
         return Path(override)
     root = Path(__file__).resolve().parents[1]
     return root / "data" / "models" / "pp-doclayout-s"

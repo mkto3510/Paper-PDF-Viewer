@@ -15,7 +15,7 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QMessageBox
 
 from check_chrome_notes import wait
-from paper_reader.application import Application
+from paper_viewer.application import Application
 
 
 class Service(BaseHTTPRequestHandler):

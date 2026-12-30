@@ -18,7 +18,7 @@ function Invoke-BuildStep([string]$Command, [string[]]$Arguments) {
     if ($LASTEXITCODE -ne 0) { throw "$Command exited with status $LASTEXITCODE." }
 }
 
-$version = (& $python -c 'from paper_reader import VERSION; print(VERSION)').Trim()
+$version = (& $python -c 'from paper_viewer import VERSION; print(VERSION)').Trim()
 if ($LASTEXITCODE -ne 0 -or $version -notmatch '^\d+\.\d+\.\d+$') {
     throw 'Could not read the application version.'
 }
@@ -39,13 +39,13 @@ try {
     Invoke-BuildStep $python (@(
         '-m', 'PyInstaller', '--noconfirm', '--clean', '--onedir', '--windowed',
         '--name', 'PaperPdfViewer', '--specpath', 'build',
-        '--icon', (Join-Path $PSScriptRoot 'paper_reader\icons\app.ico'),
+        '--icon', (Join-Path $PSScriptRoot 'paper_viewer\icons\app.ico'),
         '--collect-binaries', 'pymupdf',
         '--exclude-module', 'onnxruntime', '--exclude-module', 'pymupdf.layout',
         '--collect-binaries', 'paddle', '--copy-metadata', 'paddlepaddle',
-        '--add-data', ('{0}:paper_reader/icons' -f (Join-Path $PSScriptRoot 'paper_reader\icons')),
-        '--add-data', ('{0}:paper_reader/chrome_translation_page' -f (Join-Path $PSScriptRoot 'paper_reader\chrome_translation_page')),
-        'run_reader.py'
+        '--add-data', ('{0}:paper_viewer/icons' -f (Join-Path $PSScriptRoot 'paper_viewer\icons')),
+        '--add-data', ('{0}:paper_viewer/chrome_translation_page' -f (Join-Path $PSScriptRoot 'paper_viewer\chrome_translation_page')),
+        'run_viewer.py'
     ) + $modelArgs)
 } finally {
     $env:PATH = $originalPath
@@ -54,9 +54,9 @@ try {
 $appDirectory = Join-Path $PSScriptRoot 'dist\PaperPdfViewer'
 $runtime = Join-Path $appDirectory '_internal'
 foreach ($dependency in @('python312.dll', 'PySide6\plugins\platforms\qwindows.dll',
-                          'paper_reader\chrome_translation_page\index.html',
-                          'paper_reader\chrome_translation_page\page.js',
-                          'paper_reader\chrome_translation_page\page.css')) {
+                          'paper_viewer\chrome_translation_page\index.html',
+                          'paper_viewer\chrome_translation_page\page.js',
+                          'paper_viewer\chrome_translation_page\page.css')) {
     if (-not (Test-Path -LiteralPath (Join-Path $runtime $dependency))) {
         throw "Runtime file missing from the bundle: $dependency"
     }
@@ -97,6 +97,6 @@ if (-not $PortableOnly) {
             Select-Object -First 1
     }
     if (-not $IsccPath) { throw 'Inno Setup 7 (ISCC.exe) was not found. Pass -IsccPath.' }
-    Invoke-BuildStep $IsccPath @('-qp', "-dAppVersion=$version", 'installer\PaperPdfReader.iss')
+    Invoke-BuildStep $IsccPath @('-qp', "-dAppVersion=$version", 'installer\PaperPdfViewer.iss')
 }
 Get-ChildItem -LiteralPath $release -Filter "PaperPdfViewer-$version-*" | Select-Object Name, Length

@@ -10,7 +10,7 @@ import pymupdf as mu
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from paper_reader.pdf import PdfEngine
+from paper_viewer.pdf import PdfEngine
 
 
 def make_pdf(path, *, object_streams=False, encryption=False, certification=None):
@@ -102,7 +102,7 @@ def check_history(root, *, object_streams):
 
         deleted = engine.edit("modify_highlight", (keys, None, None, True))
         saved_bytes = path.read_bytes()
-        with patch("paper_reader.pdf.os.replace", side_effect=PermissionError("File in use")):
+        with patch("paper_viewer.pdf.os.replace", side_effect=PermissionError("File in use")):
             try:
                 engine.save(str(backup), 1)
             except PermissionError:
@@ -120,7 +120,7 @@ def check_history(root, *, object_streams):
                 raise locked
             replace(draft, target)
 
-        with patch("paper_reader.pdf.os.replace", side_effect=release_lock) as replacement:
+        with patch("paper_viewer.pdf.os.replace", side_effect=release_lock) as replacement:
             assert engine.save(str(backup), 1)["state"] == deleted["state"]
             assert replacement.call_count == 2
         assert contents(path) == [[], []]

@@ -74,7 +74,7 @@ class PdfEngine:
                 raise ValueError("PDF changed while it was being opened.")
             doc = mu.open(snapshot)
             if not doc.is_pdf or not doc.page_count:
-                raise ValueError("ページのある PDF を指定してください。")
+                raise ValueError("ページを含む PDF を選択してください。")
             if doc.needs_pass and not doc.authenticate(password):
                 return {"password": True}
             pages = [tuple(doc[index].rect)[2:] for index in range(doc.page_count)]
@@ -467,7 +467,7 @@ class PdfEngine:
 
     def _check_original(self):
         if _signature(self.path) != self.signature:
-            raise ValueError("別のアプリで PDF が変更されました。名前を付けて保存してください。")
+            raise ValueError("別のアプリケーションが PDF を変更しました。「名前を付けて保存」を使用して別の名前で保存してください。")
 
     def _backup(self, folder: Path, keep: int):
         if self.backed_up or not keep:

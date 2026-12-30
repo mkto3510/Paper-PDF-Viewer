@@ -738,7 +738,7 @@ class Document(QObject):
                     "To protect the PDF's digital signature, save the changes to a different file."))
             elif confirmation and not on_signature_loss:
                 self.input_error.emit(settings.tr_text(
-                    "別のファイルに保存すると、電子署名の検証に影響する可能性があります。",
+                    "別のファイルに保存すると、電子署名の検証に影響が出る場合があります。",
                     "Saving a copy may affect validation of the digital signature."))
             elif overwrite and okay:
                 self.stamp, self.saved_revision = result["stamp"], result["state"]

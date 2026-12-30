@@ -10,13 +10,13 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QMenu
 
 from check_chrome_notes import wait
-from paper_reader.application import Application
-from paper_reader.captions import classify_captions, figure_mentions
-from paper_reader.citations import ReferenceIndex
-from paper_reader.notes import COLORS, add_color_actions
-from paper_reader.pdf import PdfEngine
-from paper_reader.pdf_analysis import PdfAnalysis
-from paper_reader.selection import Glyph, Line, select
+from paper_viewer.application import Application
+from paper_viewer.captions import classify_captions, figure_mentions
+from paper_viewer.citations import ReferenceIndex
+from paper_viewer.notes import COLORS, add_color_actions
+from paper_viewer.pdf import PdfEngine
+from paper_viewer.pdf_analysis import PdfAnalysis
+from paper_viewer.selection import Glyph, Line, select
 
 
 def add_links(pdf, names, links):
@@ -489,7 +489,7 @@ def check_old_settings(folder):
     """A settings file saved before the "front" rule existed loads with that rule on and keeps the other choices."""
     import json
 
-    from paper_reader.preferences import load_preferences
+    from paper_viewer.preferences import load_preferences
 
     path = folder / "old_settings.json"
     path.write_text(json.dumps({"language": "ja", "rules": {"furniture": True, "caption": False, "edge_band": 10}}),
@@ -500,8 +500,8 @@ def check_old_settings(folder):
 
 def check_symbol_lines():
     """A line of math-font glyphs with no word is a piece of an equation; prose with a symbol in it stays body."""
-    from paper_reader.analysis_rules import DEFAULT_RULES, classify, symbols_only
-    from paper_reader.selection import Glyph, Line, reading_regions
+    from paper_viewer.analysis_rules import DEFAULT_RULES, classify, symbols_only
+    from paper_viewer.selection import Glyph, Line, reading_regions
 
     assert symbols_only("\x04x1−y1\x052\x03") and symbols_only("log\x04r1\x03x3−y3\x05")
     assert symbols_only("i\x08\x08\x08") and not symbols_only("x\x04")
@@ -530,8 +530,8 @@ def check_figure_text():
     """Numbers that follow each other above a caption and do not share a left edge are the tick labels of a figure; a
     paragraph, a short list of words and a short list of numbers that share a left edge stay body text, and so do
     short lines with words (they are running text more often than labels)."""
-    from paper_reader.analysis_rules import DEFAULT_RULES, classify
-    from paper_reader.selection import Glyph, Line, reading_regions
+    from paper_viewer.analysis_rules import DEFAULT_RULES, classify
+    from paper_viewer.selection import Glyph, Line, reading_regions
 
     def line(text, x, y, width, block):
         box = (x, y, x + width, y + 10)
@@ -560,8 +560,8 @@ def check_figure_text():
 def check_front_matter():
     """On a first page, the author line, the affiliations, the contact line and the dates above the abstract are front
     matter; the title and the abstract are not. Without a line that opens the text, nothing is marked."""
-    from paper_reader.analysis_rules import DEFAULT_RULES, classify
-    from paper_reader.selection import Glyph, Line, reading_regions
+    from paper_viewer.analysis_rules import DEFAULT_RULES, classify
+    from paper_viewer.selection import Glyph, Line, reading_regions
 
     def line(text, y, size=10.0, block=0, width=300):
         box = (56, y, 56 + width, y + size)
@@ -733,7 +733,7 @@ def check_spurious_bibliography(folder):
 
 def check_year_lists():
     """One author with several years ("1990a,b", "1990, 1992", "1990; 1992") names every year."""
-    from paper_reader.citations import citation_spans
+    from paper_viewer.citations import citation_spans
 
     def keys(text):
         return [citation.keys for _, citation in citation_spans(text)]
@@ -754,7 +754,7 @@ def check_prefixed_labels():
     """Extended data and supplementary figures are separate from the figures of the article."""
     from unicodedata import normalize
 
-    from paper_reader.captions import caption_heading, figure_label, figure_mentions
+    from paper_viewer.captions import caption_heading, figure_label, figure_mentions
 
     def keys(text):
         return [item[2] for item in figure_mentions(text)]
@@ -779,8 +779,8 @@ def check_prefixed_labels():
 
 def check_panel_mentions():
     """"Fig. 3b" goes to the caption of figure 3, even when that caption does not list its panels."""
-    from paper_reader.captions import Caption
-    from paper_reader.citations import Reference
+    from paper_viewer.captions import Caption
+    from paper_viewer.citations import Reference
 
     def entry(label, text, page):
         box = (0, 0, 1, 1)

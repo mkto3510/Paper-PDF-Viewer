@@ -39,7 +39,7 @@ class PdfSession(QObject):
     def __init__(self, parent):
         super().__init__(parent)
         context = get_context("spawn")
-        self.working_directory = TemporaryDirectory(prefix="paper-reader-documents-")
+        self.working_directory = TemporaryDirectory(prefix="paper-viewer-documents-")
         self.pipe, peer = context.Pipe()
         self.process = context.Process(target=_run_worker, args=(peer, self.working_directory.name), daemon=True)
         self.process.start()
@@ -55,7 +55,7 @@ class PdfSession(QObject):
 
     def request(self, name, args, callback, *, priority=0, key=None, needed=None):
         if self.closed:
-            self._call(callback, None, "PDF 処理を終了しました。")
+            self._call(callback, None, "PDF の処理が停止しました。")
             return
         heappush(self.queue, _QueuedRequest(priority, next(self.sequence), key, name, args, callback, needed))
         self._pump()
@@ -126,7 +126,7 @@ class PdfSession(QObject):
     def _stopped(self):
         if self.closed:
             return
-        message = "PDF 処理が途中で終了しました。アプリを開き直してください。"
+        message = "PDF の処理が途中で停止しました。アプリを再起動してください。"
         self.closed = True
         if self.current is not None:
             callback, _ = self.current

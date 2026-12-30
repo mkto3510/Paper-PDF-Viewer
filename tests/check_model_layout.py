@@ -6,11 +6,11 @@ from unittest.mock import patch
 
 import pymupdf as mu
 
-from paper_reader.analysis_rules import DEFAULT_RULES, MODEL_KINDS
-from paper_reader.doclayout import LABELS, Region, _page_regions
-from paper_reader.pdf import PdfEngine
-from paper_reader.preferences import load_preferences
-from paper_reader.selection import Glyph, Line, join_selections, reading_order
+from paper_viewer.analysis_rules import DEFAULT_RULES, MODEL_KINDS
+from paper_viewer.doclayout import LABELS, Region, _page_regions
+from paper_viewer.pdf import PdfEngine
+from paper_viewer.preferences import load_preferences
+from paper_viewer.selection import Glyph, Line, join_selections, reading_order
 
 
 def line(text, x, y, width, kind=""):
@@ -108,7 +108,7 @@ def check_engine(folder):
     engine = PdfEngine(folder)
     try:
         engine.open(str(path))
-        with patch("paper_reader.pdf_analysis.detect_layout", side_effect=detect) as model:
+        with patch("paper_viewer.pdf_analysis.detect_layout", side_effect=detect) as model:
             engine.quick_text(0)
             engine.citation_at(0, 100, 100)
             assert model.call_count == 0
@@ -166,7 +166,7 @@ def check_rule_aids(folder):
     engine = PdfEngine(folder)
     try:
         engine.open(str(path))
-        with patch("paper_reader.pdf_analysis.detect_layout", side_effect=detect):
+        with patch("paper_viewer.pdf_analysis.detect_layout", side_effect=detect):
             kinds = {line.text: line.kind for line in engine.text(2, quads=False)}
         assert kinds["Odd running head the model missed"] == "furniture", kinds
         assert kinds["Odd footer"] == "furniture", kinds
@@ -178,7 +178,7 @@ def check_rule_aids(folder):
         assert kinds["it did not, so the model decides where it stops."] == "caption", kinds   # the rest of its block follows
         assert kinds["Back to ordinary prose after the figures, which stays in the text."] == "", kinds
         engine.update_rules(dict(DEFAULT_RULES, edge_cut=0))
-        with patch("paper_reader.pdf_analysis.detect_layout", side_effect=detect):
+        with patch("paper_viewer.pdf_analysis.detect_layout", side_effect=detect):
             assert {line.text: line.kind for line in engine.text(2, quads=False)}["Odd footer"] == "", "edge_cut=0 turns it off"
     finally:
         engine.close()
@@ -203,7 +203,7 @@ def check_front_by_model(folder):
     engine = PdfEngine(folder)
     try:
         engine.open(str(path))
-        with patch("paper_reader.pdf_analysis.detect_layout", side_effect=detect):
+        with patch("paper_viewer.pdf_analysis.detect_layout", side_effect=detect):
             kinds = {line.text: line.kind for line in engine.text(0, quads=False)}
         assert kinds["Anna Becker, Carl Dietrich and Eva Fischer"] == "front", kinds
         assert kinds["Check for updates"] == "front", kinds
@@ -214,7 +214,7 @@ def check_front_by_model(folder):
     engine = PdfEngine(folder)
     try:
         engine.open(str(path))
-        with patch("paper_reader.pdf_analysis.detect_layout", return_value=()):
+        with patch("paper_viewer.pdf_analysis.detect_layout", return_value=()):
             kinds = {line.text: line.kind for line in engine.text(0, quads=False)}
         # Without the model the start of the first four-line run of prose still tells where the text begins.
         assert kinds["Anna Becker, Carl Dietrich and Eva Fischer"] == "front", kinds
@@ -257,7 +257,7 @@ def check_policy(folder):
     engine = PdfEngine(folder)
     try:
         engine.open(str(path))
-        with patch("paper_reader.pdf_analysis.detect_layout", side_effect=detect):
+        with patch("paper_viewer.pdf_analysis.detect_layout", side_effect=detect):
             first = {line.text: line.kind for line in engine.text(0, quads=False)}
             contents = [line.kind for line in engine.text(1, quads=False)]
         assert first["A Title That Is Not Running Text"] == "front", first

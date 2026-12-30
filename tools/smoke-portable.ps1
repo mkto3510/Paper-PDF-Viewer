@@ -16,7 +16,7 @@ New-Item -ItemType Directory -Path $extract | Out-Null
 $report = Join-Path $extract 'result.txt'
 $environment = @{}
 $keys = @('PATH', 'PYTHONHOME', 'PYTHONPATH', 'VIRTUAL_ENV', 'QT_PLUGIN_PATH',
-    'QT_QPA_PLATFORM_PLUGIN_PATH', 'QT_QPA_PLATFORM', 'QT_CONF_PATH', 'PAPER_PDF_READER_LAYOUT_MODEL_DIR')
+    'QT_QPA_PLATFORM_PLUGIN_PATH', 'QT_QPA_PLATFORM', 'QT_CONF_PATH', 'PAPER_PDF_VIEWER_LAYOUT_MODEL_DIR')
 try {
     if ($ZipPath) {
         $zip = (Resolve-Path -LiteralPath $ZipPath).Path

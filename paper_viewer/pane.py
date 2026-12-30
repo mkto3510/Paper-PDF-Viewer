@@ -527,7 +527,7 @@ class DocumentPane(QWidget):
             elapsed = self.lookup_clock.elapsed()
             if elapsed >= 10_000:
                 self.end_lookup()
-                self.message.emit(self.t("移動先の確認に時間がかかっています。もう一度クリックすると続きから確認します。",
+                self.message.emit(self.t("移動先の確認に時間がかかっています。中断したところから再開するには、もう一度クリックしてください。",
                                          "Looking up the destination timed out. Click again to resume."))
             elif elapsed >= 150 and self.lookup_notice.isHidden():
                 self.lookup_notice.setText(self.t("移動先を確認しています…", "Looking up the destination…"))
@@ -699,13 +699,13 @@ class DocumentPane(QWidget):
                 if report_layout and (failed := choices[0].layout_failed_pages):
                     pages = ", ".join(str(page + 1) for page in failed)
                     self.message.emit(self.t(
-                        f"ページ {pages} のレイアウトを認識できなかったため，モデルによる除外を省略しました。",
+                        f"ページ {pages} のレイアウトが認識されなかったため、モデルに基づく除外がスキップされました。",
                         f"Layout detection was unavailable for pages {pages}. Model-based exclusions were skipped."))
                 callback(choices)
             else:
-                self.message.emit(self.t("選択範囲に文字情報がありません。", "No text in the selection."))
+                self.message.emit(self.t("選択範囲にテキストがありません。", "No text in the selection."))
         if self.view.selection_pending():
-            self.message.emit(self.t("選択した文章を準備しています。ヘッダーや表などを除いてから続けます。",
+            self.message.emit(self.t("選択したテキストを準備中です。ヘッダーや表などを除いた後、処理を続行します。",
                                      "Preparing the selected text. Headers, tables and similar parts are left out first."))
         self.view.resolve_selection(apply)
 
@@ -749,7 +749,7 @@ class DocumentPane(QWidget):
         def translate(choices):
             selection = choices[0]
             if not selection.source.strip() or not selection.quads:
-                self.message.emit(self.t("翻訳する文章が残っていません。「翻訳…」で選択範囲と除外した箇所を確認してください。",
+                self.message.emit(self.t("翻訳するテキストが残っていません。「翻訳…」を使用して、選択範囲と除外した箇所を確認してください。",
                                          "The filtered selection is empty. Review it with Translate…."))
                 return
             self.check_translation(profile, selection.source, settings, lambda: add(selection))
@@ -887,7 +887,7 @@ class DocumentPane(QWidget):
         settings = self.preferences.data
         profile = deepcopy(settings["profiles"][settings["activeProfile"]])
         languages = {key: settings[key] for key in ("langFrom", "langTo")}
-        empty = self.t("選択した注釈の一部に、翻訳できるテキストがありません。",
+        empty = self.t("選択した注釈の一部に、翻訳可能なテキストがありません。",
                        "No translatable text was found in some selected annotations.")
 
         def translate():

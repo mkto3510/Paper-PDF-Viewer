@@ -14,14 +14,14 @@ class DocumentSave:
 
     def confirm_discard(self, doc, reload=False):
         if doc.loading:
-            self.window.show_message(self.window.t("PDF を更新しています。", "The PDF is being updated."))
+            self.window.show_message(self.window.t("PDF を更新中です。", "The PDF is being updated."))
             return False
         unsaved = self.window.controller.has_unsaved_changes(doc)
         if not unsaved and not doc.has_active_jobs and not doc.saving:
             return True
         box = QMessageBox(self.window)
         box.setWindowTitle(doc.path.name)
-        box.setText(self.window.t("未保存の変更または翻訳中の注釈があります。", "There are unsaved changes or active translations."))
+        box.setText(self.window.t("保存されていない変更または翻訳中の注釈があります。", "There are unsaved changes or active translations."))
         discard = box.addButton(self.window.t("破棄して再読み込み", "Discard and reload") if reload else
                                  self.window.t("破棄して閉じる", "Discard and close"), QMessageBox.ButtonRole.DestructiveRole)
         cancel = box.addButton(self.window.t("キャンセル", "Cancel"), QMessageBox.ButtonRole.RejectRole)
@@ -40,9 +40,9 @@ class DocumentSave:
     def confirm_switch(self, doc):
         box = QMessageBox(self.window)
         box.setWindowTitle(doc.path.name)
-        box.setText(self.window.t("未保存の変更があります。", "This document has unsaved changes."))
+        box.setText(self.window.t("この文書には保存されていない変更があります。", "This document has unsaved changes."))
         save = box.addButton(self.window.t("保存して切り替え", "Save and switch"), QMessageBox.ButtonRole.AcceptRole)
-        keep = box.addButton(self.window.t("未保存のまま切り替え", "Switch without saving"), QMessageBox.ButtonRole.ActionRole)
+        keep = box.addButton(self.window.t("保存せずに切り替え", "Switch without saving"), QMessageBox.ButtonRole.ActionRole)
         cancel = box.addButton(self.window.t("キャンセル", "Cancel"), QMessageBox.ButtonRole.RejectRole)
         box.setDefaultButton(cancel)
         box.exec()
@@ -62,7 +62,7 @@ class DocumentSave:
         for panel in panels:
             for key, value in panel.comment_drafts().items():
                 if key in drafts and drafts[key] != value:
-                    self.window.show_message(self.window.t("同じ注釈に異なる下書きがあります。各タブでコメントを確認してください。",
+                    self.window.show_message(self.window.t("同じ注釈に対して、タブごとに異なる下書きがあります。コメントを確認してください。",
                                              "Tabs have different drafts for the same annotation. Review their comments."))
                     return False
                 drafts[key] = value
@@ -105,7 +105,7 @@ class DocumentSave:
         if saved is None:
             confirmed = ask(
                 self.window, self.window.t("電子署名付き PDF", "Digitally signed PDF"),
-                self.window.t("別のファイルに保存すると、電子署名の検証に影響する可能性があります。保存しますか？",
+                self.window.t("別のファイルに保存すると、電子署名の検証に影響が出る場合があります。保存しますか？",
                        "Saving this copy may affect validation of the digital signature. Save a copy?"),
                 self.window.t("保存", "Save"), self.window.t("キャンセル", "Cancel"),
             )
@@ -114,7 +114,7 @@ class DocumentSave:
             return False
         if destination is not None and Path(destination).resolve() != Path(doc.path).resolve():
             # A copy was written; the open document and its unsaved marker are unchanged.
-            self.window.show_message(self.window.t("コピーを保存しました。開いているのは元のファイルです。",
+            self.window.show_message(self.window.t("コピーを保存しました。開いているファイルは元のファイルのままです。",
                                      "Saved a copy. The open file is still the original."))
         return destination is not None or not self.window.controller.has_unsaved_changes(doc)
 

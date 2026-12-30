@@ -25,8 +25,8 @@ sys.path.insert(0, str(ROOT))
 
 
 def measure(path, max_pages):
-    from paper_reader.captions import figure_mentions
-    from paper_reader.pdf import PdfEngine
+    from paper_viewer.captions import figure_mentions
+    from paper_viewer.pdf import PdfEngine
 
     engine = PdfEngine()
     info = engine.open(str(path))

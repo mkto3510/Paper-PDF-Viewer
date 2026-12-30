@@ -34,7 +34,7 @@ def _ms(start):
 
 def measure(path, dump=False):
     sys.path.insert(0, str(ROOT))
-    from paper_reader.pdf import PdfEngine
+    from paper_viewer.pdf import PdfEngine
 
     engine = PdfEngine()
     result = {"file": Path(path).name, "mb": round(Path(path).stat().st_size / 1048576, 1)}
