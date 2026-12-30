@@ -5,6 +5,6 @@ if __name__ == "__main__":
 
     freeze_support()
 
-    from paper_reader.application import main
+    from paper_viewer.application import main
 
     raise SystemExit(main())

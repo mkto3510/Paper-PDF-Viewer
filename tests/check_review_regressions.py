@@ -18,10 +18,10 @@ from PySide6.QtWidgets import QApplication
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from check_chrome_notes import wait
-from check_reader import replace_external_file
-from paper_reader.application import Application
-from paper_reader.dialogs import TranslationDialog
-from paper_reader.messages import PAIRS, TO_ENGLISH, TO_JAPANESE, localize
+from check_viewer import replace_external_file
+from paper_viewer.application import Application
+from paper_viewer.dialogs import TranslationDialog
+from paper_viewer.messages import PAIRS, TO_ENGLISH, TO_JAPANESE, localize
 
 
 class Replies(BaseHTTPRequestHandler):
@@ -155,7 +155,7 @@ def check_messages():
         assert all(ord(char) < 0x3000 for char in english), english
     assert localize("en", "HTTP 400: model not found") == "HTTP 400: model not found"
     sources = {path.name: path.read_text(encoding="utf-8")
-               for path in (Path(__file__).resolve().parents[1] / "paper_reader").glob("*.py")}
+               for path in (Path(__file__).resolve().parents[1] / "paper_viewer").glob("*.py")}
     # Every fixed message raised by the PDF worker, the session and the translation client has a pair.
     known = set(TO_ENGLISH) | set(TO_JAPANESE)
     for name, pattern in (("pdf.py", r'raise ValueError\("([^"]+)"\)'), ("translation.py", r'raise ValueError\("([^"]+)"\)'),

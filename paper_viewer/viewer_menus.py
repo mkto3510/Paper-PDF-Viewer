@@ -1,4 +1,4 @@
-"""Menu construction and action state for one reader window."""
+"""Menu construction and action state for one viewer window."""
 
 from PySide6.QtGui import QAction, QActionGroup, QKeySequence
 
@@ -7,7 +7,7 @@ from .icons import icon
 from .viewport_layout import ACTUAL_SIZE
 
 
-class ReaderMenus:
+class ViewerMenus:
     def __init__(self, window):
         self.window = window
         self.actions = {}

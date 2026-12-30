@@ -29,7 +29,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 def find_click(path, kind, first_page):
     """Return (page, (x, y), target_page) for a mention whose target the engine can resolve."""
-    from paper_reader.pdf import PdfEngine
+    from paper_viewer.pdf import PdfEngine
 
     engine = PdfEngine()
     engine.open(str(path))
@@ -85,7 +85,7 @@ def main():
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
     from PySide6.QtWidgets import QApplication
-    from paper_reader.application import Application
+    from paper_viewer.application import Application
 
     app = QApplication([])
     with TemporaryDirectory() as folder:

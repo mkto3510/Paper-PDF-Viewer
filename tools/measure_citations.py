@@ -35,7 +35,7 @@ def kind_of(citation, keys):
 
 def _reason(engine, keys):
     """Say why an author-year citation found no entry: no such author, other year, other co-author, or ambiguous."""
-    from paper_reader.citations import _author_matches, _author_targets
+    from paper_viewer.citations import _author_matches, _author_targets
 
     entries = [entry for region in engine.references.regions for entry in region[2]]
     for key in keys:
@@ -59,8 +59,8 @@ def _reason(engine, keys):
 
 
 def measure(path, max_pages, samples):
-    from paper_reader.citations import citation_spans, superscript_spans
-    from paper_reader.pdf import PdfEngine
+    from paper_viewer.citations import citation_spans, superscript_spans
+    from paper_viewer.pdf import PdfEngine
 
     engine = PdfEngine()
     info = engine.open(str(path))

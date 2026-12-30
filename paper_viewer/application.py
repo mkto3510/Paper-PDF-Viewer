@@ -22,7 +22,7 @@ from .paths import data_dir
 from .preferences import Preferences
 from .session import PdfSession
 from .view import tile_image
-from .window import Reader
+from .window import Viewer
 
 
 class Application:
@@ -55,7 +55,7 @@ class Application:
             hints.unsetColorScheme()
 
     def new_window(self):
-        window = Reader(self)
+        window = Viewer(self)
         self.windows.append(window)
         window.show()
         return window
@@ -71,7 +71,7 @@ class Application:
 
     def receive_paths(self, paths):
         active = self.app.activeWindow()
-        window = active if isinstance(active, Reader) else (self.windows[-1] if self.windows else self.new_window())
+        window = active if isinstance(active, Viewer) else (self.windows[-1] if self.windows else self.new_window())
         window.open_paths(paths)
         window.present()
 
@@ -139,9 +139,9 @@ def forward_to_other(name, paths):
 
 
 def smoke_test(app, report):
-    with TemporaryDirectory(prefix="paper-reader-smoke-") as temporary:
+    with TemporaryDirectory(prefix="paper-viewer-smoke-") as temporary:
         controller = Application(app, Path(temporary))
-        window = Reader(controller)
+        window = Viewer(controller)
         try:
             def finish(result, error):
                 try:
@@ -177,7 +177,7 @@ def main():
         return smoke_test(app, args.smoke_test)
     folder = data_dir()
     filenames = [str(Path(path).resolve()) for path in args.pdf]
-    instance = "PaperPdfReader-" + sha256(os.path.normcase(str(folder.resolve())).encode()).hexdigest()[:32]
+    instance = "PaperPdfViewer-" + sha256(os.path.normcase(str(folder.resolve())).encode()).hexdigest()[:32]
     lock = QLockFile(str(folder / "instance.lock"))
     if not lock.tryLock(0):
         for _ in range(8):

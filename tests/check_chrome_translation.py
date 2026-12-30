@@ -12,13 +12,13 @@ import pymupdf
 from PySide6.QtWidgets import QApplication
 
 from check_chrome_notes import wait
-from paper_reader.application import Application
-from paper_reader.chrome_setup_dialog import ChromeSetupDialog
-from paper_reader.chrome_translation import (
+from paper_viewer.application import Application
+from paper_viewer.chrome_setup_dialog import ChromeSetupDialog
+from paper_viewer.chrome_translation import (
     Bridge, CHROME_MISSING, CHROME_PROFILE_ID, NEEDS_SETUP, fold_line_breaks, translation_parts,
 )
-from paper_reader.preferences import Preferences
-from paper_reader.settings_dialog import SettingsDialog
+from paper_viewer.preferences import Preferences
+from paper_viewer.settings_dialog import SettingsDialog
 
 
 def check_transport():
@@ -149,7 +149,7 @@ def check_application(app, directory):
         callback({"translations": [f"訳 {part}" for part in parts]}, "", False)
 
     try:
-        with patch("paper_reader.chrome_translation.find_chrome", return_value=None):
+        with patch("paper_viewer.chrome_translation.find_chrome", return_value=None):
             failures = []
             manager.chrome.check(("en", "ja"), lambda *result: failures.append(result))
             assert failures == [(CHROME_MISSING, False)]

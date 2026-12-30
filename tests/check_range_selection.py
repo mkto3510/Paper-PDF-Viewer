@@ -1,4 +1,4 @@
-"""Exercise annotation handles and cross-page text in the reader."""
+"""Exercise annotation handles and cross-page text in the viewer."""
 
 from multiprocessing import freeze_support
 from pathlib import Path
@@ -14,11 +14,11 @@ from PySide6.QtWidgets import QApplication
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from check_chrome_notes import wait
-from paper_reader.application import Application
-from paper_reader.pdf_analysis import _compose_accents
-from paper_reader.selection import (Glyph, Line, Selection, join_selections, joined_text, line_run, nearest,
+from paper_viewer.application import Application
+from paper_viewer.pdf_analysis import _compose_accents
+from paper_viewer.selection import (Glyph, Line, Selection, join_selections, joined_text, line_run, nearest,
                                     reading_order, word_bounds)
-from paper_reader.translation import Job
+from paper_viewer.translation import Job
 
 
 def fixture(path):
@@ -251,7 +251,7 @@ def test_shared_history(window):
 
     window.activateWindow()
     sibling.view.setFocus()
-    wait(window.isActiveWindow, "The reader window did not become active")
+    wait(window.isActiveWindow, "The viewer window did not become active")
     assert window.actions["undo"][0].isEnabled() and sibling.view.hasFocus()
     QTest.keyClick(sibling.view, Qt.Key.Key_Z, Qt.KeyboardModifier.ControlModifier)
     wait(lambda: all(doc.get_note(key) for key in keys), "Ctrl+Z did not restore the group in both tabs")

@@ -1,4 +1,4 @@
-"""Qt windows and actions for the tabbed reader."""
+"""Qt windows and actions for the tabbed viewer."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from .document_save import DocumentSave
 from .font_ui import AreaMenu
 from .markdown_export import MarkdownExport, parse_pages
 from .pane import DocumentPane
-from .reader_menus import ReaderMenus
+from .viewer_menus import ViewerMenus
 from .settings_dialog import SettingsDialog
 from .viewport_layout import ACTUAL_SIZE
 
@@ -27,7 +27,7 @@ def tab_title(name):
     return name.replace("&", "&&")
 
 
-class Reader(QMainWindow):
+class Viewer(QMainWindow):
     def present(self):
         """Bring the window to the front, un-minimizing it but keeping a maximized state."""
         state = self.windowState()
@@ -47,7 +47,7 @@ class Reader(QMainWindow):
         self.setAcceptDrops(True)
         self.language = None
         self.icon_edge = None
-        self.menus = ReaderMenus(self)
+        self.menus = ViewerMenus(self)
         self.document_save = DocumentSave(self)
         self.opening = set()
         self.switching = False
@@ -243,7 +243,7 @@ class Reader(QMainWindow):
                  self.t("未保存の変更があります", "Unsaved changes") if unsaved else "")
         self.set_document_title(state, doc.path.name)
         self.menus.update_document_actions(pane, unsaved, failed)
-        self.chrome.set_external(self.t("元の PDF が変更されました。別のファイルに保存するか、読み込み直してください。",
+        self.chrome.set_external(self.t("元の PDF が変更されました。別のファイルに保存するか、再読み込みしてください。",
                                      "The PDF has changed on disk. Save a copy or reload.") if doc.external else "")
 
     def set_document_title(self, state="", name=""):
@@ -413,7 +413,7 @@ class Reader(QMainWindow):
 
     def closeEvent(self, event):
         if self.opening:
-            self.show_message(self.t("読み込み中です。", "A document is still loading."))
+            self.show_message(self.t("文書をまだ読み込み中です。", "A document is still loading."))
             event.ignore()
         elif not self.close_tabs(range(self.tabs.count())):
             event.ignore()
@@ -454,7 +454,7 @@ class Reader(QMainWindow):
             try:
                 pages = parse_pages(text, count)
             except ValueError:
-                self.show_error(self.t("ページの指定が正しくありません。", "The page range is not valid."))
+                self.show_error(self.t("ページ範囲が無効です。", "The page range is not valid."))
         path, _ = QFileDialog.getSaveFileName(self, title, str(doc.path.with_suffix(".md")), "Markdown (*.md)")
         if path:
             MarkdownExport(self, doc, pages, path if path.lower().endswith(".md") else path + ".md").start()
@@ -519,7 +519,7 @@ class Reader(QMainWindow):
 
         def ready(info, error):
             if error or not info:
-                self.show_error(error or "文書のプロパティを読み取れませんでした。")
+                self.show_error(error or "文書のプロパティを読み込めませんでした。")
                 return
             dialog = QDialog(self)
             dialog.resize(560, 530)
@@ -577,12 +577,12 @@ class Reader(QMainWindow):
         lines.extend(f"{self.t(*names)}    {keys}" for names, keys in (
             (("コピー（選択中の本文）", "Copy selected text"), "Ctrl+C"),
             (("すべて選択（注釈一覧では注釈をすべて選択）", "Select all (all annotations in the list)"), "Ctrl+A"),
-            (("PDF 本文をスクロール（全体表示またはその方向にスクロール範囲がなければページ送り）",
+            (("PDF 本文をスクロール（「ページ全体に合わせる」で表示している場合、またはその方向にスクロールできない場合はページを送る）",
               "Scroll the PDF (turn pages at Fit page or when that axis has no scroll range)"), "↑ / ↓ / ← / →"),
             (("ページ送り", "Page forward / back"), "PageDown / PageUp"),
-            (("選択の解除（注釈の編集中は、編集を保存済みの内容に戻す）",
+            (("選択範囲を解除（注釈の編集中は、編集内容を保存済みの内容に戻す）",
               "Clear the selection (while editing an annotation: revert to the saved comment)"), "Esc"),
-            (("コメントを保存（注釈の編集中・翻訳ウィンドウ）", "Save the comment (annotation editor and translation window)"),
+            (("コメントを保存（注釈の編集中、または翻訳ウィンドウ内）", "Save the comment (annotation editor and translation window)"),
              "Ctrl+Enter"),
         ))
         self.text_dialog(self.t("ショートカット", "Keyboard shortcuts"), "\n".join(lines))

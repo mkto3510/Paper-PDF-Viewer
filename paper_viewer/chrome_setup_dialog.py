@@ -45,13 +45,13 @@ class ChromeSetupDialog(QDialog):
         t = self.preferences.tr_text
         labels = {
             "opening": t("Chrome の準備画面を開いています…", "Opening the Chrome setup page…"),
-            "waiting": t("Chrome の画面で「言語パックを準備」を押してください。",
+            "waiting": t("Chrome の画面で「言語パックを準備」をクリックしてください。",
                          "Click Prepare language pack in Chrome."),
-            "downloading": t("準備の進み具合は Chrome の画面で確認できます。",
+            "downloading": t("Chrome の画面で準備の進捗状況を確認できます。",
                              "You can follow the progress in Chrome."),
-            "ready": t("準備ができました。Chrome の準備画面を閉じてください。",
+            "ready": t("翻訳の準備が整いました。Chrome の準備画面を閉じてください。",
                        "Translation is ready. Close the Chrome setup window."),
-            "finished": t("準備ができました。この画面を閉じて、もう一度翻訳を実行してください。",
+            "finished": t("翻訳の準備が整いました。この画面を閉じて、再度翻訳を実行してください。",
                           "Translation is ready. Close this dialog and run the translation again."),
         }
         self.status.setText(self.preferences.localize(error) if error else labels[state])

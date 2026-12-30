@@ -14,11 +14,11 @@ from PySide6.QtWidgets import QApplication, QMenu, QMenuBar, QPushButton, QWidge
 
 from check_chrome_notes import make_annotated_pdf, wait
 from check_layout_dialog import make_pdf
-from paper_reader import font_ui, fonts
-from paper_reader.font_ui import AreaMenu, AreaMenuBar
-from paper_reader.application import Application
-from paper_reader.dialogs import SettingsDialog
-from paper_reader.preferences import Preferences, load_preferences
+from paper_viewer import font_ui, fonts
+from paper_viewer.font_ui import AreaMenu, AreaMenuBar
+from paper_viewer.application import Application
+from paper_viewer.dialogs import SettingsDialog
+from paper_viewer.preferences import Preferences, load_preferences
 
 BASE = 9.0
 KEYS = {area.id: area.key for area in fonts.AREAS}
@@ -101,7 +101,7 @@ def check_save_and_signals(app, root):
     # A failed write leaves the data and the signals alone.
     events.clear()
     before = dict(preferences.data)
-    with patch("paper_reader.preferences.write_json", side_effect=OSError("read-only")):
+    with patch("paper_viewer.preferences.write_json", side_effect=OSError("read-only")):
         try:
             preferences.save(preferences.data | {"fontNotes": 200})
         except OSError:
@@ -186,7 +186,7 @@ def check_settings_dialog(app, root):
         broken = SettingsDialog(window)
         broken.font_rows["tab"][0].setValue(200)
         broken.fields["endpoint"].setText("not a url")
-        with patch("paper_reader.settings_dialog.warn") as warning:
+        with patch("paper_viewer.settings_dialog.warn") as warning:
             broken.commit()
             assert warning.call_count == 1
         assert control.preferences.data["fontTab"] == 100 and not events
@@ -195,8 +195,8 @@ def check_settings_dialog(app, root):
         # A write that fails warns, keeps the dialog open and applies nothing.
         failing = SettingsDialog(window)
         failing.font_rows["tab"][0].setValue(200)
-        with patch("paper_reader.settings_dialog.QMessageBox.warning") as warning, \
-                patch("paper_reader.preferences.write_json", side_effect=OSError("read-only")):
+        with patch("paper_viewer.settings_dialog.QMessageBox.warning") as warning, \
+                patch("paper_viewer.preferences.write_json", side_effect=OSError("read-only")):
             failing.commit()
             assert warning.call_count == 1
         assert control.preferences.data["fontTab"] == 100 and not events
@@ -212,7 +212,7 @@ def check_font_families(app, root):
     if len(families) < 2:  # The Windows offscreen platform does not expose installed fonts.
         return
     common, notes = sorted(families, key=lambda name: name not in ("Arial", "Courier New", "Times New Roman"))[:2]
-    missing = "Uninstalled Paper Reader Test Font"
+    missing = "Uninstalled Paper Viewer Test Font"
     (root / "settings.json").write_text(json.dumps({"fontFamily": common, "fontNotesFamily": missing,
                                                    "fontDialogFamily": notes}), encoding="utf-8")
     control = Application(app, root)
@@ -305,7 +305,7 @@ def audit(window):
     return sizes
 
 
-def check_reader_fonts(app, root):
+def check_viewer_fonts(app, root):
     """The ground, the notes and outline areas, and the re-measuring of cards."""
     fixed_base(app)
     pdf = root / "notes.pdf"
@@ -611,7 +611,7 @@ if __name__ == "__main__":
     with TemporaryDirectory() as work:
         check_settings_dialog_fits_screen(app, Path(work).resolve())
     with TemporaryDirectory() as work:
-        check_reader_fonts(app, Path(work).resolve())
+        check_viewer_fonts(app, Path(work).resolve())
     with TemporaryDirectory() as work:
         check_translation_window_font(app, Path(work).resolve())
     with TemporaryDirectory() as work:
@@ -620,4 +620,4 @@ if __name__ == "__main__":
         check_menu_bar(app, Path(work).resolve())
     with TemporaryDirectory() as work:
         check_areas_apart(app, Path(work).resolve())
-    print("PASS font sizes: preferences, arithmetic, saving, startup, settings, reader")
+    print("PASS font sizes: preferences, arithmetic, saving, startup, settings, viewer")

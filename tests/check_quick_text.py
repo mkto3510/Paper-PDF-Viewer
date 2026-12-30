@@ -15,9 +15,9 @@ from PySide6.QtWidgets import QApplication
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from check_chrome_notes import wait
-from paper_reader.application import Application
-from paper_reader.pdf import worker
-from paper_reader.selection import Glyph, Line
+from paper_viewer.application import Application
+from paper_viewer.pdf import worker
+from paper_viewer.selection import Glyph, Line
 
 
 def gated_worker(peer, directory, gate):
@@ -30,7 +30,7 @@ def gated_worker(peer, directory, gate):
             sleep(.015)
         return ()
 
-    with patch("paper_reader.pdf_analysis.detect_layout", detect):
+    with patch("paper_viewer.pdf_analysis.detect_layout", detect):
         worker(peer, directory)
 
 
@@ -78,7 +78,7 @@ def main():
         path = root / "quick.pdf"
         fixture(path)
         start_worker = partial(gated_worker, gate=root)
-        with patch("paper_reader.session._run_worker", start_worker):
+        with patch("paper_viewer.session._run_worker", start_worker):
             control = Application(app, root)
             control.documents.layout_session()
         control.preferences.data["autoSave"] = False

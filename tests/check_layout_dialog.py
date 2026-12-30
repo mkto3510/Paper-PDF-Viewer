@@ -12,11 +12,11 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QCheckBox, QMessageBox, QPushButton
 
 from check_chrome_notes import wait
-from paper_reader.analysis_rules import DEFAULT_RULES, classify
-from paper_reader.application import Application
-from paper_reader.dialogs import SettingsDialog, dialog_corner
-from paper_reader.selection import Glyph, Line, correct_stream_order, select
-from paper_reader.translation import Job
+from paper_viewer.analysis_rules import DEFAULT_RULES, classify
+from paper_viewer.application import Application
+from paper_viewer.dialogs import SettingsDialog, dialog_corner
+from paper_viewer.selection import Glyph, Line, correct_stream_order, select
+from paper_viewer.translation import Job
 
 
 def glyph(text, x0, y0, x1, y1):
@@ -412,7 +412,7 @@ def check_data_protection(app, root):
         settings.fields["endpoint"].setText("not a url")
         settings.select_profile(settings.active_profile)
         assert settings.profile_key != broken
-        with patch("paper_reader.settings_dialog.warn") as warning:
+        with patch("paper_viewer.settings_dialog.warn") as warning:
             settings.commit()
             assert warning.call_count == 1 and settings.profile_key == broken
             assert settings.data["profiles"][broken]["name"] in warning.call_args.args[2]

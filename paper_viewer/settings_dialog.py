@@ -71,8 +71,8 @@ class SettingsDialog(QDialog):
         self.appearance.setCurrentIndex(self.appearance.findData(self.data["appearance"]))
         form.addRow(t("外観", "Appearance"), self.appearance)
         self.languages = {key: QLineEdit(self.data[key]) for key in ("langFrom", "langTo")}
-        self.languages["langFrom"].setPlaceholderText(t("例: en", "e.g. en"))
-        self.languages["langTo"].setPlaceholderText(t("例: ja", "e.g. ja"))
+        self.languages["langFrom"].setPlaceholderText(t("例：en", "e.g. en"))
+        self.languages["langTo"].setPlaceholderText(t("例：ja", "e.g. ja"))
         form.addRow(t("原文の言語", "Source language"), self.languages["langFrom"])
         form.addRow(t("翻訳先の言語", "Target language"), self.languages["langTo"])
         self.concurrent = spin(1, 8, self.data["concurrency"])
@@ -181,7 +181,7 @@ class SettingsDialog(QDialog):
         everything = QPushButton(t("すべて初期値へ戻す", "Reset all to defaults"))
         everything.clicked.connect(self.reset_fonts)
         outer.addWidget(everything, 0, Qt.AlignmentFlag.AlignLeft)
-        exceptions = QLabel(t("書体と文字サイズの設定はアプリ内の表示に適用されます。",
+        exceptions = QLabel(t("フォントの設定は、アプリ内のテキストに適用されます。",
                               "Font settings apply to text in the app."))
         exceptions.setWordWrap(True)
         outer.addWidget(exceptions)
@@ -262,7 +262,7 @@ class SettingsDialog(QDialog):
                             ("prompt", "ユーザープロンプト", "User prompt"), ("extra", "追加 JSON", "Extra JSON")):
             form.addRow(t(ja, en), self.prompts[key])
         self.fit_prompt_heights()
-        variables = QLabel(t("プロンプトでは ${sourceText}（原文）・${langFrom}（原文の言語）・${langTo}（翻訳先の言語）を使えます。",
+        variables = QLabel(t("プロンプトでは、${sourceText}（原文）、${langFrom}（原文の言語）、${langTo}（翻訳先の言語）を使用できます。",
                              "Prompts can use ${sourceText}, ${langFrom} (source language) and ${langTo} (target language)."))
         variables.setWordWrap(True)
         form.addRow(variables)
@@ -446,12 +446,12 @@ class SettingsDialog(QDialog):
                 if not profile["name"].strip() or not profile["model"].strip():
                     raise ValueError(t("名前とモデルを入力してください。", "Enter a name and model."))
                 if "${sourceText}" not in profile["prompt"]:
-                    raise ValueError(t("ユーザープロンプトに ${sourceText} を入れてください。",
+                    raise ValueError(t("ユーザープロンプトに ${sourceText} を含めてください。",
                                        "Include ${sourceText} in the user prompt."))
                 if isinstance(profile["extra"], str):
                     profile["extra"] = json.loads(profile["extra"] or "{}")
                 if not isinstance(profile["extra"], dict):
-                    raise ValueError(t("追加 JSON はオブジェクトを指定してください。", "Extra JSON must be an object."))
+                    raise ValueError(t("追加 JSON はオブジェクトである必要があります。", "Extra JSON must be an object."))
                 json.dumps(profile["extra"], allow_nan=False)
             except (TypeError, ValueError) as error:
                 self.tabs.setCurrentIndex(1)

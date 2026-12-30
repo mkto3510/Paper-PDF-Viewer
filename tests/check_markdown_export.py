@@ -9,8 +9,8 @@ import pymupdf as mu
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from paper_reader.markdown_export import parse_pages
-from paper_reader.pdf import PdfEngine
+from paper_viewer.markdown_export import parse_pages
+from paper_viewer.pdf import PdfEngine
 
 BODY = "The quick brown fox jumps over the lazy dog."
 # (text, size, page) of each heading and the 0-based page it sits on.
@@ -112,7 +112,7 @@ def gui(directory, plain, marked):
     from PySide6.QtTest import QTest
     from PySide6.QtWidgets import QApplication
 
-    from paper_reader.application import Application
+    from paper_viewer.application import Application
 
     app = QApplication([])
     failures = []
@@ -147,7 +147,7 @@ def gui(directory, plain, marked):
         assert pane.outline.topLevelItemCount() == 0, "A PDF without bookmarks has an empty outline."
 
         # Export through the window's request chain.
-        from paper_reader.markdown_export import MarkdownExport
+        from paper_viewer.markdown_export import MarkdownExport
 
         destination = Path(directory, "export.md")
         MarkdownExport(window, pane.document, [0, 1, 2], str(destination)).start()

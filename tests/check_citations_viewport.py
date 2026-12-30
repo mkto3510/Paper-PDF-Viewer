@@ -11,12 +11,12 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
 from check_chrome_notes import wait
-from paper_reader import APP_NAME
-from paper_reader.application import Application
-from paper_reader.font_ui import AreaMenu
-from paper_reader.citations import Citation, citation_spans, normalize
-from paper_reader.pdf import PdfEngine
-from paper_reader.pane import HOVER_PRIORITY
+from paper_viewer import APP_NAME
+from paper_viewer.application import Application
+from paper_viewer.font_ui import AreaMenu
+from paper_viewer.citations import Citation, citation_spans, normalize
+from paper_viewer.pdf import PdfEngine
+from paper_viewer.pane import HOVER_PRIORITY
 
 
 def make_pdf(path):
@@ -230,7 +230,7 @@ def check_window(app, root, path):
         with mu.open(path) as fixture:
             external, missing, prose = [tuple(point(fixture, text)) for text in
                                         ("external link", "[99]", "Ordinary highlighted prose.")]
-        with patch("paper_reader.pane.QDesktopServices.openUrl", return_value=True) as open_url:
+        with patch("paper_viewer.pane.QDesktopServices.openUrl", return_value=True) as open_url:
             QTest.mouseClick(view.viewport(), Qt.MouseButton.LeftButton, pos=view._project(0, external).toPoint())
             wait(lambda: open_url.called, "Highlighted HTTP link did not open")
             assert open_url.call_args.args[0].toString() == "https://example.org/reference"
@@ -260,7 +260,7 @@ def check_window(app, root, path):
 
         prose_point = view._project(0, prose).toPoint()
         with patch.object(doc, "request", side_effect=delay_links), \
-                patch("paper_reader.pane.AreaMenu", RecordingMenu):
+                patch("paper_viewer.pane.AreaMenu", RecordingMenu):
             pane.page_links.cache.pop(0, None)
             pane.context_menu(view.viewport().mapToGlobal(prose_point), (0, *prose))
             assert len(page_links) == 1 and not menus

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from contextlib import nullcontext
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from multiprocessing import freeze_support
@@ -92,6 +93,29 @@ def replace_external_file(source, target, wait):
     wait(attempt, f"The external file {target.name} remained locked")
 
 
+def check_data_folder(root):
+    """The fallback folder of 0.5.0 and earlier is carried over, or stays in use when it cannot be renamed."""
+    from paper_viewer.paths import data_dir
+
+    app_folder = root / "application"
+    app_folder.mkdir()
+    (app_folder / "data").write_text("A file here makes the first choice unusable.", encoding="utf-8")
+    environment = {key: value for key, value in os.environ.items() if key != "PAPER_PDF_VIEWER_DATA_DIR"}
+    for blocked in (False, True):
+        local = root / f"local-{blocked}"
+        legacy, current = local / "PaperPdfReader", local / "PaperPdfViewer"
+        legacy.mkdir(parents=True)
+        (legacy / "settings.json").write_text("{}", encoding="utf-8")
+        rename = patch.object(Path, "rename", side_effect=PermissionError) if blocked else nullcontext()
+        with (patch.dict(os.environ, environment | {"LOCALAPPDATA": str(local)}, clear=True),
+              patch.object(sys, "frozen", True, create=True),
+              patch.object(sys, "executable", str(app_folder / "PaperPdfViewer.exe")), rename):
+            folder = data_dir()
+            assert folder == (legacy if blocked else current), folder
+            assert (folder / "settings.json").is_file() and legacy.exists() == blocked
+            assert data_dir() == folder
+
+
 def main():
     import pymupdf as mu
     from PySide6.QtCore import QLockFile, QPoint, QPointF, QTimer, Qt
@@ -99,8 +123,8 @@ def main():
     from PySide6.QtTest import QTest
     from PySide6.QtWidgets import QApplication, QStatusBar
 
-    from paper_reader.application import Application
-    from paper_reader.pdf import PdfEngine
+    from paper_viewer.application import Application
+    from paper_viewer.pdf import PdfEngine
 
     app = QApplication([])
     failures = []
@@ -119,6 +143,7 @@ def main():
     Thread(target=server.serve_forever, daemon=True).start()
     with TemporaryDirectory() as folder:
         root = Path(folder).resolve()
+        check_data_folder(root)
         path = root / "試験用.pdf"
         make_pdf(path)
         engine = PdfEngine()
@@ -256,13 +281,13 @@ def main():
             restored = second.view.location()
             assert restored[0] == previous_location[0] and abs(restored[2] - previous_location[2]) < 2, (previous_location, restored, second.view.zoom)
 
-            socket_name = "PaperReaderRegression-" + uuid4().hex
+            socket_name = "PaperViewerRegression-" + uuid4().hex
             lock = QLockFile(str(root / "instance.lock"))
             assert lock.tryLock(0)
             controller.listen(socket_name, lock)
             client_code = (
                 "import sys; from PySide6.QtCore import QCoreApplication; "
-                "from paper_reader.application import forward_to_other; "
+                "from paper_viewer.application import forward_to_other; "
                 "app = QCoreApplication([]); raise SystemExit(not forward_to_other(sys.argv[1], sys.argv[2:]))"
             )
             with subprocess.Popen([sys.executable, "-B", "-c", client_code, socket_name, str(path)],
@@ -428,8 +453,8 @@ def main():
             assert window.close_tabs([window.tabs.indexOf(target_pane)])
             assert window.tabs.count() == 49
 
-            if os.environ.get("PAPER_READER_QA_SCREEN"):
-                window.grab().save(os.environ["PAPER_READER_QA_SCREEN"])
+            if os.environ.get("PAPER_VIEWER_QA_SCREEN"):
+                window.grab().save(os.environ["PAPER_VIEWER_QA_SCREEN"])
             print("PASS direct translation, retry, annotation keyboard deletion and 50-tab picker")
             print("PASS wheel, touchpad, zoom, PDF links, Unicode search, selection, Artifact, shared tabs, model listing, translation shortcuts and adoption, annotations, preferences, IPC, reload and dirty-file protection")
         finally:

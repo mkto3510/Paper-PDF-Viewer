@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT))
 
 
 def scan(path, max_pages, per_doc):
-    from paper_reader.pdf import PdfEngine
+    from paper_viewer.pdf import PdfEngine
 
     engine = PdfEngine()
     info = engine.open(str(path))

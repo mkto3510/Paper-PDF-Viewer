@@ -223,7 +223,7 @@ class TranslationDialog(QDialog):
         if self.dismissed or not self.unsaved():
             return True
         t = self.pane.t
-        return ask(self, t("翻訳", "Translate"), t("未保存の訳文があります。破棄しますか？",
+        return ask(self, t("翻訳", "Translate"), t("保存されていない訳文があります。破棄しますか？",
                                                  "The translation has unsaved text. Discard it?"),
                    t("破棄", "Discard"), t("続ける", "Keep editing"), destructive=True)
 

@@ -1,4 +1,4 @@
-"""Exercise arrow-key navigation through the focused PDF reader window."""
+"""Exercise arrow-key navigation through the focused PDF viewer window."""
 
 from multiprocessing import freeze_support
 from pathlib import Path
@@ -10,7 +10,7 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
 from check_chrome_notes import wait
-from paper_reader.application import Application
+from paper_viewer.application import Application
 
 
 LEFT, RIGHT, UP, DOWN = Qt.Key.Key_Left, Qt.Key.Key_Right, Qt.Key.Key_Up, Qt.Key.Key_Down

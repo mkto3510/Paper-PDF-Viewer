@@ -36,8 +36,8 @@ def sample_pages(count):
 
 
 def dump(path, max_pages, text_pages=True, all_pages=False):
-    from paper_reader.pdf import PdfEngine
-    from paper_reader.selection import select
+    from paper_viewer.pdf import PdfEngine
+    from paper_viewer.selection import select
 
     engine = PdfEngine()
     info = engine.open(str(path))
