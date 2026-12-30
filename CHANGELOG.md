@@ -2,7 +2,7 @@
 
 Paper PDF Viewer の各バージョンにおける変更点です。新しいバージョンから順に記載しています。バージョン番号は「大きな区切り.機能の追加.修正」の 3 つの数字です。
 
-## 未リリース
+## 0.5.1（2026-12-31）
 
 - 旧名称の Paper PDF Reader の残りの部分を Viewer に変更しました。リポジトリは `Paper-PDF-Viewer` になりました。旧 URL は新 URL にリダイレクトされます。
 - 環境変数の名前を `PAPER_PDF_VIEWER_DATA_DIR` と `PAPER_PDF_VIEWER_LAYOUT_MODEL_DIR` に変更しました。旧名称は使用できなくなりました。

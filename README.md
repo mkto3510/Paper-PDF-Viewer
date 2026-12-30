@@ -4,7 +4,7 @@
 
 - **対応システム**：Windows 11/10（x64）
 - **ライセンス**：AGPL-3.0-or-later
-- **バージョン**：0.5.0（変更点については [CHANGELOG.md](https://github.com/mkto3510/Paper-PDF-Viewer/blob/main/CHANGELOG.md) を参照してください）
+- **バージョン**：0.5.1（変更点については [CHANGELOG.md](https://github.com/mkto3510/Paper-PDF-Viewer/blob/main/CHANGELOG.md) を参照してください）
 
 ## 目次
 
